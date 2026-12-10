@@ -1,0 +1,9 @@
+{
+  "ficticio": true,
+  "ciclo": "2026-11",
+  "fecha_emision": "2026-11-04",
+  "fecha_vencimiento": "2026-11-17",
+  "plazo_minimo_dias": 7,
+  "dias_sin_abrir_alerta": 5,
+  "meses_evidencia": 48
+}

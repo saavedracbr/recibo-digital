@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Del papel al recibo digital · prototipo con datos ficticios</title>
+<meta name="description" content="Prototipo con datos ficticios: cómo planificar el paso al recibo digital de una distribuidora eléctrica y controlar que cada envío llegue a tiempo y con evidencia.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M9 7h10l5 5v13H9z' fill='%23fff'/%3E%3Cpath d='M12 16h9M12 20h6' stroke='%23257de0' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f1f3f6; --text: #191919; --text-2: #5c5f66; --line: #e2e4e8;
+  --accent: #1b64be; --accent-soft: #e8f1fc; --s1: #257de0; --s2: #f47230; --s3: #00b894; --grid: #ececec;
+  --good: #0aac23; --good-text: #006c10; --good-soft: #eaf7ec; --warn: #fbb315; --warn-soft: #fff6dd; --warn-text: #7a5200;
+  --crit: #dc3c3d; --crit-text: #b42324; --crit-soft: #fdeeee; --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111214; --surface: #191919; --surface-2: #222326; --text: #efefef; --text-2: #a3a3a3; --line: #303236;
+    --accent: #6aabf1; --accent-soft: #1b2738; --s1: #338ced; --s2: #e76624; --s3: #00a888; --grid: #2b2b2b;
+    --good-text: #4fd067; --good-soft: #15261a; --warn-soft: #2d2512; --warn-text: #f5c95a;
+    --crit-text: #f07374; --crit-soft: #2e1818;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.hero { background: var(--surface); border-bottom: 1px solid var(--line); padding: 22px 0 16px; }
+.hero h1 { font-size: clamp(1.6rem, 4.6vw, 2.3rem); line-height: 1.15; margin: 6px 0 8px; letter-spacing: -.015em; }
+.hero p { margin: 0 0 6px; color: var(--text-2); max-width: 720px; }
+.badge { display: inline-flex; gap: 6px; align-items: center; font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 99px;
+  background: var(--warn-soft); color: var(--warn-text); border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); }
+.autor { font-size: .88rem; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line); }
+nav.tabs .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+nav.tabs .wrap::-webkit-scrollbar { display: none; }
+nav.tabs button { flex: 0 0 auto; font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 99px; padding: 6px 13px; cursor: pointer; }
+nav.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { nav.tabs button[aria-selected="true"] { background: #2370cd; border-color: #2370cd; } }
+main { padding: 18px 0 40px; }
+section[role="tabpanel"] > h2 { font-size: 1.35rem; margin: 6px 0 4px; letter-spacing: -.01em; }
+.lead { color: var(--text-2); margin: 0 0 16px; max-width: 760px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; min-width: 0; }
+.grid { display: grid; gap: 12px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.kpi b { display: block; font-size: 1.75rem; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: .85rem; color: var(--text-2); }
+.ideas { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.idea { border-left: 4px solid var(--s1); }
+.idea p { margin: 0; color: var(--text-2); }
+ol.pasos { margin: 0; padding-left: 20px; } ol.pasos li { margin-bottom: 6px; }
+.dos { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.tabla { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--text-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .86rem; }
+.nota { font-size: .85rem; color: var(--text-2); margin: 8px 0 0; }
+/* Olas */
+.ola { display: grid; grid-template-columns: 38px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ola:last-child { border-bottom: 0; }
+.ola .num { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  display: grid; place-items: center; }
+.ola h4 { margin: 0; font-size: 1rem; } .ola p { margin: 2px 0 0; font-size: .9rem; color: var(--text-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { font-size: .8rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; }
+/* Piloto: barra con intervalo */
+.leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; margin-bottom: 8px; }
+.leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.pil h4 { margin: 12px 0 4px; font-size: .92rem; }
+.fila { display: grid; grid-template-columns: 96px 1fr 118px; gap: 8px; align-items: center; font-size: .86rem; padding: 3px 0; }
+.pista { position: relative; height: 16px; }
+.pista .eje { position: absolute; inset: 7px 0 auto 0; height: 2px; background: var(--grid); }
+.pista .barra { position: absolute; left: 0; top: 3px; height: 10px; border-radius: 0 4px 4px 0; }
+.pista .ic { position: absolute; top: 7px; height: 2px; background: var(--text); opacity: .65; }
+.pista .ic::before, .pista .ic::after { content: ""; position: absolute; top: -4px; width: 2px; height: 10px; background: inherit; }
+.pista .ic::before { left: 0; } .pista .ic::after { right: 0; }
+.val { text-align: right; font-variant-numeric: tabular-nums; } .val small { color: var(--text-2); }
+.mejor { font-weight: 700; }
+/* Controles */
+.controles { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 22px; }
+.control label { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
+.control output { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.control input[type=range] { width: 100%; accent-color: var(--s1); margin: 4px 0 0; }
+.lienzo { position: relative; height: 270px; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+button.sec, a.sec { font: inherit; font-size: .88rem; border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+details summary { cursor: pointer; font-weight: 600; font-size: .92rem; margin-top: 10px; }
+/* Embudo */
+.embudo .paso { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin-bottom: 8px; font-size: .9rem; }
+.embudo .paso .b { grid-column: 1 / -1; height: 8px; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; }
+.embudo .paso.mal .b { background: var(--crit); } .embudo .paso.medio .b { background: var(--s3); }
+/* Reglas */
+.regla { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--surface); }
+.regla .cab { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+.estado { font-size: .75rem; font-weight: 700; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.estado.incumplimiento { background: var(--crit-soft); color: var(--crit-text); }
+.estado.senal { background: var(--warn-soft); color: var(--warn-text); }
+.regla h4 { margin: 0; font-size: 1rem; } .regla p { margin: 2px 0 0; font-size: .88rem; color: var(--text-2); }
+.regla .cuantos { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.regla table { font-size: .84rem; margin-top: 6px; }
+.enlace { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+/* Trazabilidad */
+.buscar { display: flex; gap: 8px; flex-wrap: wrap; }
+.buscar input { flex: 1 1 200px; font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.buscar button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #2370cd; color: #fff; cursor: pointer; }
+.ejemplos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ejemplos button { font: inherit; font-size: .8rem; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+ol.linea { list-style: none; margin: 14px 0 0; padding: 0 0 0 4px; }
+ol.linea li { position: relative; padding: 0 0 16px 30px; border-left: 2px solid var(--line); margin-left: 9px; }
+ol.linea li:last-child { border-left-color: transparent; }
+ol.linea .m { position: absolute; left: -11px; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font-size: .72rem; font-weight: 700; color: #fff; background: var(--good); }
+ol.linea li.no .m { background: var(--crit); }
+ol.linea .f { font-size: .8rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+ol.linea .t { font-weight: 600; } ol.linea .d { font-size: .86rem; color: var(--text-2); }
+ol.linea li.no .d { color: var(--crit-text); font-weight: 600; }
+.ficha { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .88rem; color: var(--text-2); margin-top: 12px; }
+.veredicto { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: .9rem; }
+.veredicto.ok { background: var(--good-soft); color: var(--good-text); } .veredicto.no { background: var(--crit-soft); color: var(--crit-text); }
+/* Pruebas */
+ul.checks { list-style: none; padding: 0; margin: 0; } ul.checks li { padding: 5px 0 5px 26px; position: relative; border-bottom: 1px solid var(--line); font-size: .9rem; }
+ul.checks li::before { content: "✓"; position: absolute; left: 2px; color: var(--good-text); font-weight: 700; }
+ul.checks li.no::before { content: "✗"; color: var(--crit-text); }
+pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: .8rem; line-height: 1.45; }
+ul.normas li { margin-bottom: 8px; }
+footer { border-top: 1px solid var(--line); padding: 18px 0 30px; font-size: .85rem; color: var(--text-2); }
+[hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .fila { grid-template-columns: 74px 1fr 92px; font-size: .8rem; }
+  .val small { display: block; }
+  .card { padding: 13px; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">● Datos ficticios · prototipo</span>
+    <h1>Del papel al recibo digital</h1>
+    <p>Cómo planificar el paso al recibo digital de una distribuidora eléctrica de Lima y controlar que cada envío llegue <b>a tiempo y con evidencia</b>. Con 20,000 clientes inventados, un piloto sorteado y un ciclo de envío.</p>
+    <p class="autor">Bruno Saavedra Carbajal · estudiante de Ingeniería Industrial, Universidad de Lima · <a href="https://saavedracbr.com" rel="noopener">saavedracbr.com</a></p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="resumen">Resumen</button>
+    <button role="tab" data-tab="migracion">Migración</button>
+    <button role="tab" data-tab="control">Control del ciclo</button>
+    <button role="tab" data-tab="trazabilidad">Trazabilidad</button>
+    <button role="tab" data-tab="pruebas">Cómo se prueba</button>
+    <button role="tab" data-tab="normas">Normas y supuestos</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- RESUMEN -->
+  <section role="tabpanel" id="resumen">
+    <h2>Resumen</h2>
+    <p class="lead">El recibo digital ahorra papel y reparto, pero no se puede "activar": cada cliente tiene que aceptarlo. Este prototipo responde tres preguntas: <b>a quién invitar primero y por qué canal</b>, <b>qué tan rápido se puede avanzar</b> y <b>cómo saber, ciclo a ciclo, que cada recibo digital llegó</b>.</p>
+    <div class="grid kpis" id="kpis-resumen"></div>
+    <div class="grid ideas">
+      <div class="card idea"><h3>1. Es una campaña, no un cambio de sistema</h3><p>La norma exige la aceptación expresa de cada cliente y guardar su evidencia. Por eso se invita por olas, empezando por quien está listo, y se mide con un piloto antes de escalar.</p></div>
+      <div class="card idea" style="border-left-color:var(--s2)"><h3>2. Cada grupo responde a un canal distinto</h3><p id="idea-canal"></p></div>
+      <div class="card idea" style="border-left-color:var(--s3)"><h3>3. El digital también se controla</h3><p id="idea-control"></p></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Qué haría con los datos reales</h3>
+      <ol class="pasos">
+        <li><b>Conciliar cada ciclo</b> el padrón de afiliados con el registro de envíos: ningún afiliado sin envío, ningún desafiliado con envío.</li>
+        <li><b>Medir antes de escalar:</b> un piloto sorteado por canal, para saber qué mensaje convence a cada grupo.</li>
+        <li><b>Dejar lista la evidencia:</b> la línea de tiempo de cada suministro, para responder un reclamo el mismo día.</li>
+        <li><b>Que el control corra solo</b> y avise por excepción: los casos de cada regla, con su acción.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- MIGRACIÓN -->
+  <section role="tabpanel" id="migracion" hidden>
+    <h2>Migración: a quién, por qué canal y qué tan rápido</h2>
+    <p class="lead">Tres olas con reglas simples, que cualquiera del equipo puede explicar. El canal de cada ola sale del piloto, no de una suposición.</p>
+    <div class="grid dos">
+      <div class="card"><h3>Las olas (clientes que aún no están en digital)</h3><div id="olas"></div></div>
+      <div class="card pil"><h3>El piloto: % que aceptó, por canal</h3>
+        <div class="leyenda" id="leyenda"></div>
+        <div id="piloto"></div>
+        <p class="nota">3,000 clientes, con el canal sorteado. La línea fina es el intervalo de confianza del 95 %. <span id="nota-prioridad"></span></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Proyección 2027: % de clientes en digital, mes a mes</h3>
+      <div class="grid kpis" id="kpis-proy" style="margin:8px 0 12px"></div>
+      <div class="lienzo"><canvas id="graf" role="img" aria-label="Porcentaje de clientes en digital, mes a mes en 2027, con la línea de la meta"></canvas></div>
+      <p class="nota" id="graf-nota">Línea punteada: la meta. Supuestos y costos ficticios: muévelos y la proyección se recalcula.</p>
+      <div class="grid controles" id="controles" style="margin-top:14px"></div>
+      <div class="botones"><button class="sec" id="restablecer">Volver a los supuestos iniciales</button></div>
+      <details><summary>Ver la tabla mes a mes</summary><div class="tabla"><table id="tabla-proy"></table></div></details>
+    </div>
+    <div class="card">
+      <h3>Dónde empezar: por distrito</h3>
+      <div class="tabla"><table id="distritos"></table></div>
+      <p class="nota">Donde hay más "listos", la ola 1 rinde rápido por correo. Donde hay más devoluciones del recibo físico, cada cliente que pasa a digital ahorra más y reduce reclamos.</p>
+    </div>
+  </section>
+
+  <!-- CONTROL -->
+  <section role="tabpanel" id="control" hidden>
+    <h2>Control del ciclo: que cada recibo digital llegue</h2>
+    <p class="lead" id="lead-control"></p>
+    <div class="grid dos">
+      <div class="card embudo"><h3>Qué pasó con los afiliados activos</h3><div id="embudo"></div></div>
+      <div class="card"><h3>Entrega digital efectiva</h3><div id="efectiva"></div></div>
+    </div>
+    <h3 style="margin-top:6px">Las reglas y sus casos</h3>
+    <div id="reglas"></div>
+  </section>
+
+  <!-- TRAZABILIDAD -->
+  <section role="tabpanel" id="trazabilidad" hidden>
+    <h2>Trazabilidad: la evidencia de cada suministro</h2>
+    <p class="lead">Si un cliente reclama que no recibió su recibo, la distribuidora tiene que acreditar que lo envió a tiempo. Aquí está esa evidencia: aceptación → envío → entrega → apertura → respaldo físico.</p>
+    <div class="card">
+      <form class="buscar" id="form-buscar">
+        <label for="q" class="nota" style="flex-basis:100%;margin:0">Busca un suministro ficticio o elige un ejemplo</label>
+        <input id="q" list="sugerencias" placeholder="Ej.: S1234567" autocomplete="off" inputmode="text">
+        <datalist id="sugerencias"></datalist>
+        <button type="submit">Ver</button>
+      </form>
+      <div class="ejemplos" id="ejemplos"></div>
+      <div id="linea"></div>
+    </div>
+  </section>
+
+  <!-- PRUEBAS -->
+  <section role="tabpanel" id="pruebas" hidden>
+    <h2>¿Cómo se sabe que funciona?</h2>
+    <p class="lead">Se sembraron errores a propósito, con una clave aparte que el control nunca lee. Luego se comprueba que los encuentra todos, sin falsas alarmas, y que la prueba falla si se rompe algo.</p>
+    <div class="grid dos">
+      <div class="card"><h3>Errores sembrados frente a encontrados</h3><div class="tabla"><table id="sembrados"></table></div></div>
+      <div class="card"><h3 id="titulo-checks"></h3><ul class="checks" id="checks"></ul></div>
+    </div>
+    <div class="card">
+      <h3>Las consultas SQL</h3>
+      <p class="nota" style="margin-top:0">Las mismas reglas en SQL (SQLite). La verificación comprueba que dan lo mismo que el código en Python.</p>
+      <div id="sql"></div>
+    </div>
+    <div class="card">
+      <h3>Cómo correrlo</h3>
+<pre>python generar_datos.py   # los datos ficticios y la clave de errores
+python control_entrega.py # las 7 reglas del ciclo
+python migracion.py       # olas, piloto y proyección
+python verificar.py       # ✓/✗ de cada comprobación
+python reporte.py         # este sitio, el Excel y la hoja PDF</pre>
+      <div class="botones"><a class="sec" id="link-excel" href="recibo-digital.xlsx" download>Descargar el Excel</a><a class="sec" id="link-repo" rel="noopener">Ver el código</a></div>
+    </div>
+  </section>
+
+  <!-- NORMAS -->
+  <section role="tabpanel" id="normas" hidden>
+    <h2>Normas y supuestos</h2>
+    <p class="lead">Las reglas del prototipo salen de normas públicas. Lo demás son supuestos ficticios, dichos aquí para que se puedan discutir.</p>
+    <div class="grid dos">
+      <div class="card"><h3>Las normas que usa</h3>
+        <ul class="normas">
+          <li><b>Osinergmin, Res. N.° 139-2018-OS/CD</b> (directiva de medios electrónicos): el recibo digital se emite <b>solo con la aceptación expresa del usuario</b>, sustituye al físico y se entrega en los mismos plazos; la evidencia de la aceptación se guarda <b>al menos 4 años</b>; ante un reclamo, la distribuidora debe <b>acreditar el envío oportuno</b>; canales: app, correo o SMS, con uno principal y otros complementarios; se permiten alertas de deuda. <a href="https://busquedas.elperuano.pe/dispositivo/NL/1690272-1" rel="noopener">El Peruano</a></li>
+          <li><b>Osinergmin, Res. N.° 115-2017-OS/CD, art. 3 d):</b> el recibo se entrega al menos <b>7 días calendario antes del vencimiento</b>.</li>
+          <li><b>SUNAT, RS 206-2019/SUNAT:</b> el recibo de servicios públicos ya se emite como comprobante electrónico; lo que cambia es la <b>entrega</b>, de papel a digital. <a href="https://cpe.sunat.gob.pe/tipos_de_comprobantes/recibo_de_servicio_publico" rel="noopener">SUNAT</a></li>
+          <li><b>Osinergmin, Res. N.° 174-2025-OS/CD:</b> los términos de referencia de los estudios de costos del VAD consideran el recibo digital.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Supuestos y límites</h3>
+        <ul class="normas" id="supuestos"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Datos ficticios.</b> No representan a ninguna empresa ni a personas reales; los suministros son códigos inventados. Prototipo personal hecho con Python (pandas), SQL (SQLite) y una página estática, sin cookies ni analítica.</p>
+    <p>Bruno Saavedra Carbajal · <a href="https://saavedracbr.com" rel="noopener">saavedracbr.com</a> · <span id="generado"></span></p>
+  </div>
+</footer>
+
+<script src="datos.js"></script>
+<script src="proyeccion.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+"use strict";
+(function () {
+  var D = window.DATOS;
+  if (!D) { document.querySelector("main").innerHTML = "<p>No se encontraron los datos (datos.js).</p>"; return; }
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); };
+  var fmt = function (x, d) { d = d || 0; return Number(x).toLocaleString("es-PE", {minimumFractionDigits: d, maximumFractionDigits: d}); };
+  var MES_LARGO = {Ene: "enero", Feb: "febrero", Mar: "marzo", Abr: "abril", May: "mayo", Jun: "junio", Jul: "julio", Ago: "agosto", Set: "setiembre", Oct: "octubre", Nov: "noviembre", Dic: "diciembre"};
+  var COLOR_CANAL = {"Correo": "var(--s1)", "SMS": "var(--s2)", "QR en el recibo": "var(--s3)"};
+  var k = D.kpis, b = D.base;
+  var incumplimientos = D.reglas.filter(function (r) { return r.tipo === "incumplimiento"; });
+  var totalCasos = incumplimientos.reduce(function (a, r) { return a + r.casos; }, 0);
+
+  function kpi(valor, texto) { return '<div class="kpi"><b>' + valor + "</b><span>" + texto + "</span></div>"; }
+
+  // ---------- Resumen ----------
+  $("#kpis-resumen").innerHTML =
+    kpi(fmt(100 * b.digital_hoy, 1) + " %", "de clientes en digital hoy (muestra)") +
+    kpi(fmt(D.proyeccion.pct_dic, 0) + " %", "proyectado a dic. 2027, con invitación por olas") +
+    kpi(fmt(k.pct_efectivo, 1) + " %", "de entrega digital efectiva en noviembre") +
+    kpi(fmt(totalCasos), "casos del ciclo con su acción, en " + incumplimientos.length + " reglas");
+  var o = D.olas;
+  $("#idea-canal").textContent = "En el piloto, el correo convence a los “listos” (" + fmt(o[0].tasa, 0) + " %), el SMS a los que tienen celular (" +
+    fmt(o[1].tasa, 0) + " %) y, sin datos de contacto, solo el QR en el recibo y la oficina (" + fmt(o[2].tasa, 0) + " %).";
+  $("#idea-control").textContent = "Cada recibo digital tiene que salir 7 días antes del vencimiento, con la evidencia de la aceptación y un respaldo físico si rebota. En el ciclo de noviembre, " +
+    fmt(k.pct_efectivo, 1) + " % cumplió todo; los " + fmt(totalCasos) + " casos restantes tienen nombre y acción.";
+
+  // ---------- Migración ----------
+  $("#olas").innerHTML = o.map(function (x) {
+    return '<div class="ola"><div class="num">' + x.ola + "</div><div><h4>" + esc(x.nombre) + "</h4><p>" + esc(x.regla) + '</p><div class="chips">' +
+      '<span class="chip">' + fmt(x.clientes) + " clientes (" + fmt(x.pct, 1) + " %)</span>" +
+      '<span class="chip">Mejor canal: <b>' + esc(x.canal) + "</b>, " + fmt(x.tasa, 1) + " %</span>" +
+      '<span class="chip">' + fmt(x.prioridad) + " con prioridad</span></div></div></div>";
+  }).join("") + '<p class="nota">Además: ' + fmt(D.estados["Ya en digital"] || 0) + " ya en digital, " + fmt(D.estados["Aceptó en el piloto"] || 0) +
+    " aceptaron en el piloto y " + fmt(D.estados["Se desafilió (no se invita)"] || 0) + " se desafiliaron hace poco (no se les vuelve a invitar: es su decisión).</p>";
+
+  var canales = ["Correo", "SMS", "QR en el recibo"];
+  $("#leyenda").innerHTML = canales.map(function (c) { return '<span><i style="background:' + COLOR_CANAL[c] + '"></i>' + c + "</span>"; }).join("");
+  var tope = Math.max.apply(null, D.piloto.map(function (p) { return p.ic_sup; })) * 1.05;
+  $("#piloto").innerHTML = o.map(function (x) {
+    var filas = D.piloto.filter(function (p) { return p.ola === x.ola; }).sort(function (a, c) { return canales.indexOf(a.canal) - canales.indexOf(c.canal); });
+    return "<h4>Ola " + x.ola + ": " + esc(x.nombre) + "</h4>" + filas.map(function (p) {
+      var mejor = p.canal === x.canal;
+      return '<div class="fila" title="' + esc(p.canal) + ": " + p.aceptaron + " de " + p.invitados + ' aceptaron"><span class="' + (mejor ? "mejor" : "") + '">' + esc(p.canal) + (mejor ? " ★" : "") + "</span>" +
+        '<div class="pista"><div class="eje"></div><div class="barra" style="width:' + (100 * p.tasa / tope) + "%;background:" + COLOR_CANAL[p.canal] + '"></div>' +
+        '<div class="ic" style="left:' + (100 * p.ic_inf / tope) + "%;width:" + (100 * (p.ic_sup - p.ic_inf) / tope) + '%"></div></div>' +
+        '<span class="val">' + fmt(p.tasa, 1) + " % <small>(" + fmt(p.ic_inf, 0) + "–" + fmt(p.ic_sup, 0) + ")</small></span></div>";
+    }).join("");
+  }).join("");
+  $("#nota-prioridad").textContent = "★ = el canal que más convence en esa ola. Los clientes con 2+ devoluciones o un reclamo por no recibir el recibo aceptan más (" +
+    fmt(D.prioridad.con, 1) + " % frente a " + fmt(D.prioridad.sin, 1) + " %): por eso van primero dentro de cada ola.";
+
+  var sup = Object.assign({}, D.supuestos);
+  var CONTROLES = [
+    {k: "meses_por_ola", t: "Meses de invitación por ola", min: 2, max: 5, step: 1, f: function (v) { return v + " meses"; }},
+    {k: "invitaciones", t: "Mensajes por cliente", min: 1, max: 3, step: 1, f: function (v) { return v === 1 ? "1, sin recordatorio" : v + ", con recordatorio"; }},
+    {k: "factor_aceptacion", t: "Aceptación frente al piloto", min: 0.5, max: 1.5, step: 0.05, f: function (v) { return fmt(100 * v) + " %"; }},
+    {k: "meta", t: "Meta a diciembre de 2027", min: 15, max: 70, step: 1, f: function (v) { return v + " %"; }},
+    {k: "clientes", t: "Clientes de la distribuidora", min: 250000, max: 2000000, step: 50000, f: function (v) { return fmt(v); }},
+    {k: "costo_fisico", t: "Costo del recibo físico (impresión + reparto)", min: 0.2, max: 1.2, step: 0.05, f: function (v) { return "S/ " + fmt(v, 2); }},
+    {k: "costo_digital", t: "Costo del recibo digital", min: 0, max: 0.1, step: 0.01, f: function (v) { return "S/ " + fmt(v, 2); }}
+  ];
+  $("#controles").innerHTML = CONTROLES.map(function (c) {
+    return '<div class="control"><label for="c-' + c.k + '"><span>' + c.t + '</span><output id="o-' + c.k + '"></output></label>' +
+      '<input type="range" id="c-' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"></div>';
+  }).join("");
+  function sincronizar() {
+    CONTROLES.forEach(function (c) { $("#c-" + c.k).value = sup[c.k]; $("#o-" + c.k).textContent = c.f(sup[c.k]); });
+  }
+  CONTROLES.forEach(function (c) {
+    $("#c-" + c.k).addEventListener("input", function (e) { sup[c.k] = Number(e.target.value); $("#o-" + c.k).textContent = c.f(sup[c.k]); dibujar(); });
+  });
+  $("#restablecer").addEventListener("click", function () { sup = Object.assign({}, D.supuestos); sincronizar(); dibujar(); });
+
+  var grafico = null;
+  function color(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function dibujar() {
+    var r = window.proyectar(b, sup);
+    var serie = [100 * b.digital_hoy].concat(r.pct);
+    $("#kpis-proy").innerHTML =
+      kpi(fmt(r.pct_dic, 1) + " %", "en digital a diciembre de 2027") +
+      kpi(r.meta_mes ? MES_LARGO[r.meta_mes] : "no en 2027", "se llega a la meta de " + sup.meta + " %") +
+      kpi(fmt(r.total_evitados / 1e6, 2) + " M", "recibos físicos evitados en 2027") +
+      kpi("S/ " + fmt(r.total_ahorro / 1e6, 2) + " M", "ahorro en 2027 (costos ficticios)");
+    var meses = ["Hoy"].concat(window.MESES.map(function (m) { return m + " 27"; }));
+    $("#tabla-proy").innerHTML = "<thead><tr><th>Mes</th><th class=n>% digital</th><th class=n>Físicos evitados</th><th class=n>Ahorro (S/)</th></tr></thead><tbody>" +
+      serie.map(function (v, i) {
+        return "<tr><td>" + meses[i] + "</td><td class=n>" + fmt(v, 1) + " %</td><td class=n>" + (i ? fmt(r.evitados[i - 1]) : "—") + "</td><td class=n>" + (i ? fmt(r.ahorro[i - 1]) : "—") + "</td></tr>";
+      }).join("") + "</tbody>";
+    if (!window.Chart) { $("#graf-nota").textContent = "El gráfico no cargó (¿sin conexión?). La tabla mes a mes tiene los mismos datos."; return; }
+    var s1 = color("--s1"), t2 = color("--text-2"), grid = color("--grid");
+    var topeY = Math.ceil(Math.max(50, sup.meta + 10, Math.max.apply(null, serie) + 5) / 10) * 10;
+    var datos = {labels: meses, datasets: [
+      {label: "% digital", data: serie, borderColor: s1, backgroundColor: s1, borderWidth: 2, pointRadius: 4, pointHoverRadius: 7, tension: 0},
+      {label: "Meta", data: serie.map(function () { return sup.meta; }), borderColor: t2, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0}
+    ]};
+    if (grafico) { grafico.data = datos; grafico.options.scales.y.max = topeY; grafico.update("none"); return; }
+    grafico = new window.Chart($("#graf"), {
+      type: "line", data: datos,
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        interaction: {mode: "index", intersect: false},
+        plugins: {legend: {display: false}, tooltip: {callbacks: {label: function (c) { return " " + c.dataset.label + ": " + fmt(c.parsed.y, 1) + " %"; }}}},
+        scales: {
+          y: {min: 0, max: topeY, ticks: {color: t2, callback: function (v) { return v + " %"; }}, grid: {color: grid}, border: {display: false}},
+          x: {ticks: {color: t2, maxRotation: 0, autoSkip: true}, grid: {display: false}}
+        }
+      }
+    });
+  }
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (grafico) { grafico.destroy(); grafico = null; } if (!$("#migracion").hidden) dibujar(); });
+
+  $("#distritos").innerHTML = "<thead><tr><th>Distrito</th><th class=n>Ya digital</th><th class=n>Listos (ola 1)</th><th class=n>Sin contacto (ola 3)</th><th class=n>Devoluciones al año</th></tr></thead><tbody>" +
+    D.distritos.map(function (x) {
+      return "<tr><td>" + esc(x.distrito) + "</td><td class=n>" + fmt(x.digital, 1) + " %</td><td class=n>" + fmt(x.ola1, 1) + " %</td><td class=n>" + fmt(x.ola3, 1) + " %</td><td class=n>" + fmt(x.devoluciones, 2) + "</td></tr>";
+    }).join("") + "</tbody>";
+
+  // ---------- Control ----------
+  var c = D.ciclo;
+  $("#lead-control").innerHTML = "Ciclo de noviembre de 2026: vencimiento el " + c.fecha_vencimiento.split("-").reverse().join("/") +
+    ", así que todo envío tenía que salir a más tardar el " + k.limite.split("-").reverse().join("/") + ". Siete reglas revisan cada envío; seis son incumplimientos y una es una señal para cobranza.";
+  var maxE = D.embudo[0][1];
+  $("#embudo").innerHTML = D.embudo.map(function (e, i) {
+    var cls = i === 5 ? "mal" : (i >= 3 ? "medio" : "");
+    return '<div class="paso ' + cls + '"><span>' + esc(e[0]) + "</span><b>" + fmt(e[1]) + '</b><div class="b" style="width:' + Math.max(0.5, 100 * e[1] / maxE) + '%"></div></div>';
+  }).join("");
+  $("#efectiva").innerHTML = '<div class="kpi" style="border:0;padding:0"><b>' + fmt(k.pct_efectivo, 1) + " %</b><span>" + fmt(k.efectivos) + " de " + fmt(k.activos) +
+    " afiliados activos recibieron su recibo a tiempo, entregado (en digital o con respaldo físico) y con la evidencia de su aceptación.</span></div>" +
+    '<p class="nota">El resto no es un número: cada caso está abajo, con su suministro y la acción. Las aperturas no prueban la entrega; solo sirven como señal.</p>';
+  $("#reglas").innerHTML = D.reglas.map(function (r) {
+    var etiqueta = r.tipo === "senal" ? "⚠ Señal" : "✗ Incumplimiento";
+    return '<div class="regla"><div class="cab"><span class="estado ' + r.tipo + '">' + etiqueta + "</span><div><h4>" + esc(r.nombre) + "</h4><p>" + esc(r.que) +
+      "</p><p><b>Acción:</b> " + esc(r.accion) + '</p></div><span class="cuantos">' + fmt(r.casos) + "</span></div>" +
+      "<details><summary>Ver los " + fmt(r.casos) + ' casos</summary><div class="tabla"><table><thead><tr><th>Suministro</th><th>Distrito</th><th>Detalle</th></tr></thead><tbody>' +
+      r.filas.map(function (f) {
+        return '<tr><td><button class="enlace mono" data-s="' + esc(f[0]) + '">' + esc(f[0]) + "</button></td><td>" + esc(f[1]) + "</td><td>" + esc(f[2]) + "</td></tr>";
+      }).join("") + "</tbody></table></div></details></div>";
+  }).join("");
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-s]");
+    if (t) { e.preventDefault(); location.hash = "trazabilidad:" + t.getAttribute("data-s"); }
+  });
+
+  // ---------- Trazabilidad ----------
+  var ICONO = {aceptacion: "A", desafiliacion: "D", envio: "E", apertura: "O", respaldo: "F"};
+  $("#sugerencias").innerHTML = Object.keys(D.traza).map(function (s) { return '<option value="' + s + '">'; }).join("");
+  $("#ejemplos").innerHTML = D.ejemplos.map(function (e) { return '<button type="button" data-s="' + esc(e[1]) + '">' + esc(e[0]) + "</button>"; }).join("");
+  var porSuministro = {};
+  D.reglas.forEach(function (r) { r.filas.forEach(function (f) { (porSuministro[f[0]] = porSuministro[f[0]] || []).push(r); }); });
+  function verSuministro(s) {
+    s = (s || "").trim().toUpperCase();
+    if (s && s[0] !== "S") s = "S" + s;
+    $("#q").value = s;
+    var ev = D.traza[s];
+    if (!ev) { $("#linea").innerHTML = s ? '<p class="veredicto no">No está en la muestra de esta página. Prueba con uno de los ejemplos.</p>' : ""; return; }
+    var reglas = porSuministro[s] || [];
+    var html = '<div class="ficha"><span class="mono"><b>' + esc(s) + "</b></span>";
+    var prim = null; for (var i = 0; i < D.reglas.length; i++) { var f = D.reglas[i].filas.find(function (x) { return x[0] === s; }); if (f) { prim = f; break; } }
+    if (prim) html += "<span>" + esc(prim[1]) + "</span>";
+    html += "</div><ol class=linea>" + ev.map(function (e) {
+      return '<li class="' + (e[4] ? "" : "no") + '"><span class="m" aria-hidden="true">' + ICONO[e[1]] + '</span><div class="f">' + esc(e[0]) +
+        '</div><div class="t">' + esc(e[2]) + '</div><div class="d">' + esc(e[3]) + "</div></li>";
+    }).join("") + "</ol>";
+    if (!ev.some(function (e) { return e[1] === "envio"; }) && ev.some(function (e) { return e[1] === "aceptacion"; }) && !ev.some(function (e) { return e[1] === "desafiliacion"; }))
+      html = html.replace("</ol>", '<li class="no"><span class="m">!</span><div class="t">No hay ningún envío en el ciclo</div><div class="d">Afiliado activo sin registro de envío</div></li></ol>');
+    html += reglas.length
+      ? reglas.map(function (r) { return '<div class="veredicto ' + (r.tipo === "senal" ? "no" : "no") + '"><b>' + (r.tipo === "senal" ? "⚠ " : "✗ ") + esc(r.nombre) + ":</b> " + esc(r.accion) + "</div>"; }).join("")
+      : '<div class="veredicto ok"><b>✓ Sin observaciones.</b> La evidencia está completa para responder un reclamo.</div>';
+    $("#linea").innerHTML = html;
+  }
+  $("#form-buscar").addEventListener("submit", function (e) { e.preventDefault(); location.hash = "trazabilidad:" + $("#q").value.trim().toUpperCase(); });
+
+  // ---------- Pruebas ----------
+  var ok = D.pruebas.filter(function (p) { return p[0]; }).length;
+  $("#titulo-checks").textContent = ok + " de " + D.pruebas.length + " comprobaciones pasan";
+  $("#checks").innerHTML = D.pruebas.map(function (p) { return '<li class="' + (p[0] ? "" : "no") + '">' + esc(p[1]) + "</li>"; }).join("");
+  $("#sembrados").innerHTML = "<thead><tr><th>Regla</th><th class=n>Sembrados</th><th class=n>Encontrados</th><th class=n>Falsas alarmas</th></tr></thead><tbody>" +
+    D.sembrados.map(function (x) { return "<tr><td>" + esc(x.regla) + "</td><td class=n>" + x.sembrados + "</td><td class=n>" + x.encontrados + "</td><td class=n>" + x.falsas + "</td></tr>"; }).join("") + "</tbody>";
+  var NOMBRE_SQL = {conciliacion: "Conciliación: afiliados sin envío (LEFT JOIN … IS NULL)", rebote_recurrente: "Rebote dos ciclos seguidos (LAG)", aceptacion_piloto: "Aceptación del piloto por ola y canal (GROUP BY)"};
+  $("#sql").innerHTML = Object.keys(D.sql).map(function (n) {
+    return "<details><summary>" + esc(NOMBRE_SQL[n] || n) + "</summary><pre>" + esc(D.sql[n].trim()) + "</pre></details>";
+  }).join("");
+  $("#link-repo").href = D.repo;
+
+  // ---------- Normas y supuestos ----------
+  var s0 = D.supuestos;
+  $("#supuestos").innerHTML = [
+    "<b>Datos ficticios:</b> 20,000 clientes en 10 distritos de Lima, con un piloto sorteado de 3,000 y el ciclo de noviembre de 2026.",
+    "<b>Tamaño:</b> la proyección escala la muestra a " + fmt(s0.clientes) + " clientes (supuesto, editable).",
+    "<b>Costos ficticios:</b> S/ " + fmt(s0.costo_fisico, 2) + " por recibo físico (impresión + reparto) y S/ " + fmt(s0.costo_digital, 2) + " por recibo digital. Al ahorro se le descuenta el " + fmt(100 * b.tasa_respaldo, 2) + " % de envíos que terminan en respaldo físico.",
+    "<b>Aceptación:</b> la del mejor canal de cada ola en el piloto; cada mensaje convence a esa tasa de los que aún faltan.",
+    "<b>Calendario:</b> " + s0.meses_por_ola + " meses por ola, invitación + recordatorio al mes siguiente.",
+    "<b>WhatsApp</b> no figura entre los canales de la directiva; por eso el prototipo usa app, correo y SMS.",
+    "<b>Lo que no hace:</b> no se conecta a ningún sistema real, no envía mensajes ni guarda datos de nadie. Con datos reales, las reglas y la verificación se mantienen; los números cambian."
+  ].map(function (t) { return "<li>" + t + "</li>"; }).join("");
+  $("#generado").textContent = "Generado el " + D.generado;
+
+  // ---------- Pestañas ----------
+  var TABS = ["resumen", "migracion", "control", "trazabilidad", "pruebas", "normas"];
+  function mostrar() {
+    var h = decodeURIComponent(location.hash.slice(1)).split(":");
+    var id = TABS.indexOf(h[0]) >= 0 ? h[0] : "resumen";
+    TABS.forEach(function (t) {
+      $("#" + t).hidden = t !== id;
+      var btn = $('[data-tab="' + t + '"]');
+      btn.setAttribute("aria-selected", String(t === id));
+      if (t === id) btn.scrollIntoView({block: "nearest", inline: "nearest"});
+    });
+    if (id === "migracion") dibujar();
+    if (id === "trazabilidad") verSuministro(h[1] || (D.ejemplos[0] && D.ejemplos[0][1]));
+  }
+  document.querySelectorAll("[data-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () { location.hash = btn.getAttribute("data-tab"); });
+  });
+  window.addEventListener("hashchange", function () {
+    mostrar();
+    if (/^#trazabilidad:/.test(location.hash)) $("#form-buscar").scrollIntoView({block: "start"});
+    else window.scrollTo({top: 0});
+  });
+  sincronizar();
+  mostrar();
+})();
+</script>
+</body>
+</html>
